@@ -54,6 +54,8 @@ The program inherits them, and its library uses them to send each call to the ca
 The program's output, error output and exit code are its own.
 If the program doesn't compile, the error output and exit code are the compiler's.
 
+`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test` and `programs.stdout`, separated by tabs.
+
 `./bin/run-tests-in-docker.sh` also runs `bin/run-program-tests.sh`, which runs the programs in `program-tests/` with a stand-in for the caller.
 
 [test-runners]: https://github.com/exercism/docs/tree/main/building/tooling/test-runners
