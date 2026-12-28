@@ -16,7 +16,8 @@ The folder is a copy of the Java test runner's.
 Before the program starts, the agent replaces `System.out` with a stream that sends each print as one event.
 It takes the line from the innermost frame of `Main.scala` on the stack.
 
-- `println`, `print` and `printf` send one event each, with all the text the call printed. So do `Console.out` and `System.out`, because `scala.Console` first reads `System.out` after the agent has replaced it.
+- `println`, `print` and `printf` send one event each, with all the text the call printed.
+  So do `Console.out` and `System.out`, because `scala.Console` first reads `System.out` after the agent has replaced it.
 - A print inside a function or a lambda sends the line of the print, not the line of the call.
 - A tab, a new line, a carriage return and a backslash in the text are escaped, so one print is always one line on the pipe.
 - Output written to `System.err` or `Console.err` sends no event.
