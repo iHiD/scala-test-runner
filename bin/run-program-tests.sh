@@ -25,10 +25,12 @@ run_program() {
     program=$!
 
     # A program that never opens the pipes would leave these opens waiting, so they run in the background.
+    # The replies pipe is opened for reading and writing, which doesn't wait for the program to open it,
+    # because a program that doesn't compile never does.
     (
-        exec 3< "${work_dir}/calls" 4> "${work_dir}/replies"
+        exec 3< "${work_dir}/calls" 4<> "${work_dir}/replies"
         while IFS= read -r call <&3; do
-            echo "${call}" >> "${work_dir}/received"
+            printf '%s\n' "${call}" >> "${work_dir}/received"
             case "${call}" in @*) continue ;; esac
             case "${call}" in
                 program_started*) printf 'ok\n' >&4 ;;
@@ -40,7 +42,7 @@ run_program() {
 
     wait "${program}"
     program_exit_code=$?
-    kill "${caller}" 2> /dev/null
+    # The caller stops when the calls pipe closes, once it has read every event the script sent before it exited.
     wait "${caller}" 2> /dev/null
 }
 
@@ -59,12 +61,12 @@ check "maze: output" "$(cat "${work_dir}/output")" "Finished"
 
 echo "maze: a failed call stops the program"
 run_program program-tests/maze 'error\tYou walked into a wall'
-check "maze, failed call: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout,program_started 0,move 2,"
+check "maze, failed call: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout programs.structured_errors,program_started 0,move 2,"
 check "maze, failed call: exit code" "${program_exit_code}" 1
 
 echo "maze: a done reply ends the program"
 run_program program-tests/maze 'done'
-check "maze, done: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout,program_started 0,move 2,"
+check "maze, done: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout programs.structured_errors,program_started 0,move 2,"
 check "maze, done: exit code" "${program_exit_code}" 0
 
 echo "does-not-compile: the compiler's error and exit code come back"
@@ -73,6 +75,20 @@ check "does-not-compile: exit code" "${program_exit_code}" 1
 grep -q "Type Mismatch Error: ./Main.scala:2:19" "${work_dir}/output" || {
     echo "does-not-compile: the output has no compile error for line 2"
     cat "${work_dir}/output"
+    exit_code=1
+}
+
+echo "two-compile-errors: the compile sends one event for each error"
+run_program program-tests/two-compile-errors 'ok'
+check "two-compile-errors: exit code" "${program_exit_code}" 1
+diff "${work_dir}/received" program-tests/two-compile-errors/expected_calls.txt || exit_code=1
+
+echo "exception: the run sends the exception and the places in Main.scala that were running"
+run_program program-tests/exception 'ok'
+check "exception: exit code" "${program_exit_code}" 1
+diff "${work_dir}/received" program-tests/exception/expected_calls.txt || exit_code=1
+grep -q "ArrayIndexOutOfBoundsException" "${work_dir}/output" || {
+    echo "exception: the error output has no stack trace"
     exit_code=1
 }
 

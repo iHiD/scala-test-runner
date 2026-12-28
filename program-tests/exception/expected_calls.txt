@@ -1,0 +1,7 @@
+@launched	tests.results_per_test	programs.stdout	programs.structured_errors
+program_started	0
+move	9
+@error_raised	runtime	3	java.lang.ArrayIndexOutOfBoundsException	Index 3 out of bounds for length 2	file	Main.scala	raw	Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 2\n\tat Counter$.first(Main.scala:3)\n\tat Main$package$.count$$anonfun$1(Main.scala:6)\n\tat scala.runtime.java8.JFunction1$mcII$sp.apply(JFunction1$mcII$sp.scala:19)\n\tat scala.collection.immutable.List.map(List.scala:244)\n\tat Main$package$.count(Main.scala:6)\n\tat Main$package$.main(Main.scala:10)\n\tat main.main(Main.scala:8)
+@error_frame_added	3	Main.scala	Counter.first
+@error_frame_added	6	Main.scala	count
+@error_frame_added	10	Main.scala	main
