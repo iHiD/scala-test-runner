@@ -26,7 +26,7 @@ fi
 # the pipe until it closes also reads the program's calls.
 if [ -n "${INTEROP_CALLS:-}" ]; then
     exec 9> "${INTEROP_CALLS}"
-    printf '@launched\ttests.results_per_test\tprograms.stdout\n' >&9
+    printf '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\n' >&9
 fi
 
 cd "$1" || exit 1
@@ -42,4 +42,7 @@ java -XX:CRaCRestoreFrom="${checkpoint_dir}" -XX:CRaCEngineOptions=log_level=err
     dotty.tools.dotc.Main -color:never -classpath "${library}" -d "${classes}" ./*.scala || exit $?
 
 # The program runs in a new JVM, so it sees the caller's environment and nothing of the test runner.
-java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:-UsePerfData -classpath "${classes}:${library}" main
+# The agent rewrites the classes from Main.scala as they load, so they report each line they run
+# (see docs/programs/executed_lines.md). It saves starting a second JVM to rewrite them after the compiler.
+java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:-UsePerfData -javaagent:/opt/test-runner/line-trace.jar=Main.scala \
+    -classpath "${classes}:${library}" main

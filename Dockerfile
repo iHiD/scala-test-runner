@@ -18,6 +18,12 @@ RUN sbt test assembly
 # in this stage to keep them out of the final image.
 ADD --unpack=true https://github.com/exercism/scala/archive/refs/heads/main.tar.gz /track/
 
+# Build the rewriter that makes a program report each line it runs (see line-trace/README.md).
+# The runner's image has no JDK, so it is built here.
+FROM sbtscala/scala-sbt:eclipse-temurin-25.0.5_8_2.x@sha256:ba9cdb179d54fb9f2afc0b0d3cab592fdc4814b7696b519476050c2fa9366d9b AS line-trace
+COPY line-trace /line-trace
+RUN sh /line-trace/build.sh /line-trace.jar
+
 # This image includes CRaC, which lets us save a warm JVM during the build and start
 # each student's run from it. Read bin/checkpoint.sh for details.
 FROM azul/zulu-openjdk:25-jre-crac@sha256:cdb36cca0975a72ec56b864a5c04d3a908d6fe72b4b7f4d364e96f1f4e9aff05 AS runner
@@ -40,6 +46,7 @@ RUN ln -s "/opt/scala3-${SCALA_VERSION}" /opt/scala
 # scripts keep across a version bump. Were the glob to match anything but the
 # assembly jar, the build would stop here rather than ship a wrong classpath.
 COPY --from=builder /build/target/scala-*/TestRunner-assembly-*.jar ./target/test-runner.jar
+COPY --from=line-trace /line-trace.jar ./line-trace.jar
 COPY bin/ bin/
 
 RUN --mount=type=bind,from=builder,source=/track/scala-main/exercises,target=/tmp/track \
