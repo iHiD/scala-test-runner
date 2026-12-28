@@ -14,8 +14,11 @@ For each error the compiler reports, it also writes an event, which the script s
 ```
 
 - The kind is `syntax` for a syntax error and `compile` for any other error.
-- The type is the compiler's error code, such as `E007`. Some errors have no code, and their type is empty.
-- The line and `start_column` are where the error's highlighted code starts, counted from 1. `end_line` and `end_column` are its last character. They are left out when the error marks one place.
+- The type is the compiler's error code, such as `E007`.
+  Some errors have no code, and their type is empty.
+- The line and `start_column` are where the error's highlighted code starts, counted from 1.
+  `end_line` and `end_column` are its last character.
+  They are left out when the error marks one place.
 - `raw` is the compiler's whole message, as it appears on the error output.
 - An error from the compiler's own settings has no line or `file`.
 
@@ -35,8 +38,10 @@ The awk gives each frame its name in the Scala source:
 
 - A top-level `def first` is `Main$package$.first` on the JVM, and `first` in the event.
 - A `def` in `object Counter` is `Counter$.first`, and `Counter.first` in the event.
-- A lambda inside `count` is `Main$package$.count$$anonfun$1`, and `count` in the event. If the lambda and the `def` around it are on the same line, only one frame is sent.
-- `@main def main` adds a class `main` that calls it, at the line of the `def`. Its frame is left out.
+- A lambda inside `count` is `Main$package$.count$$anonfun$1`, and `count` in the event.
+  If the lambda and the `def` around it are on the same line, only one frame is sent.
+- `@main def main` adds a class `main` that calls it, at the line of the `def`.
+  Its frame is left out.
 
 The error's line is the innermost frame's line.
 If no frame is in `Main.scala`, the line is empty and the event has no `file`.
