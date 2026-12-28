@@ -1,0 +1,30 @@
+@launched	tests.results_per_test	programs.stdout	programs.executed_lines
+@line_started	12
+@line_started	13
+@line_started	2
+@variable_changed	2	count	2
+@variable_changed	2	moved	0
+@line_started	3
+@line_started	4
+@variable_changed	4	i	0
+program_started	0
+move	4
+@line_started	5
+@variable_changed	5	moved	1
+@line_started	4
+@variable_changed	4	i	1
+move	4
+@line_started	5
+@variable_changed	5	moved	2
+@variable_changed	3	moved	2
+@line_started	6
+@variable_changed	13	total	2
+@line_started	14
+@line_started	9
+turn_left	9
+@line_started	10
+@variable_changed	10	facing	"back\\tagain"
+@line_started	15
+@variable_changed	15	total	3
+@line_started	16
+@variable_changed	16	seen	List(1, 2)
