@@ -1,0 +1,9 @@
+@launched	tests.results_per_test	programs.stdout	programs.stdout_per_line
+@stdout_written	6	Starting\n
+program_started	0
+move	2
+@stdout_written	3	moved\n
+@stdout_written	8	a\t
+@stdout_written	8	b\\c\n
+@stdout_written	9	3 moves\n
+@stdout_written	10	from a lambda\n
