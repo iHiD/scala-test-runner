@@ -77,13 +77,7 @@ echo "does-not-compile: the compiler's error and exit code come back"
 run_program program-tests/does-not-compile 'ok'
 check "does-not-compile: exit code" "${program_exit_code}" 1
 grep -q "Type Mismatch Error: ./Main.scala:2:19" "${work_dir}/output" || {
-    echo "output: comparing the prints and calls to expected_calls.txt"
-run_program program-tests/output 'ok'
-diff "${work_dir}/received" program-tests/output/expected_calls.txt || exit_code=1
-check "output: exit code" "${program_exit_code}" 0
-check "output: output" "$(cat "${work_dir}/output")" "$(printf 'Starting\nmoved\na\tb\\c\n3 moves\nfrom a lambda\nto stderr')"
-
-echo "does-not-compile: the output has no compile error for line 2"
+    echo "does-not-compile: the output has no compile error for line 2"
     cat "${work_dir}/output"
     exit_code=1
 }
