@@ -54,10 +54,16 @@ The program inherits them, and its library uses them to send each call to the ca
 The program's output, error output and exit code are its own.
 If the program doesn't compile, the error output and exit code are the compiler's.
 
-`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `programs.stdout` and `programs.executed_lines`, separated by tabs.
+`bin/run-program.sh` starts by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `programs.stdout`, `programs.executed_lines`, `programs.structured_errors` and `programs.stdout_per_line`, separated by tabs.
 
 While the program runs, it also sends each line of `Main.scala` as it starts and each change to a local variable.
 [docs/programs/executed_lines.md](docs/programs/executed_lines.md) describes the events.
+
+With `programs.structured_errors`, the script sends an event for each compile error, and for an exception that stops the program, with the places in `Main.scala` that were running.
+[docs/programs/structured_errors.md](docs/programs/structured_errors.md) describes the events.
+
+With `programs.stdout_per_line`, the program sends an event for each print, with the line of `Main.scala` that printed it.
+[docs/programs/stdout_per_line.md](docs/programs/stdout_per_line.md) describes the events.
 
 `./bin/run-tests-in-docker.sh` also runs `bin/run-program-tests.sh`, which runs the programs in `program-tests/` with a stand-in for the caller.
 
